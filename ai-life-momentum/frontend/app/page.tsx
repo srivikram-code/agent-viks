@@ -5,8 +5,9 @@ import { RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChatMessages } from "@/components/ChatMessages";
 import { Composer } from "@/components/Composer";
+import { MetricsIntro } from "@/components/MetricsIntro";
 import { MetricsPanel } from "@/components/MetricsPanel";
-import { api, API_URL, ApiError } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import type { ActivityView, Category, Dashboard, InputMode, MessageView, Period, StateResponse } from "@/lib/types";
 
 export default function Home() {
@@ -129,7 +130,7 @@ export default function Home() {
         <div className="lg:hidden">
           <TopBar tab={tab} setTab={setTab} meta={meta} />
         </div>
-        {dashboard ? (
+        {dashboard && messages.length ? (
           <MetricsPanel
             d={dashboard}
             period={period}
@@ -140,9 +141,7 @@ export default function Home() {
             onDelete={onDelete}
           />
         ) : (
-          <div className="grid h-full place-items-center p-8 text-center text-sm text-ink-3">
-            {offline ? `Waiting for the API at ${API_URL}…` : <span className="text-shimmer">Loading your momentum…</span>}
-          </div>
+          <MetricsIntro />
         )}
       </main>
     </div>
