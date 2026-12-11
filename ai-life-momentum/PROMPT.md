@@ -3,6 +3,10 @@
 > This file holds the original product/build prompt exactly as given.
 > The plain-language explanation of how the system works is in [docs/SPEC.md](docs/SPEC.md).
 > The prompts sent to Gemini at runtime live in [backend/app/prompts/](backend/app/prompts/).
+>
+> **Later decisions override parts of this brief:** no mock or demo data, all logic in Python,
+> static in-process memory instead of localStorage, and a chat-style UI with a mic.
+> See [docs/SPEC.md §0](docs/SPEC.md#0-decisions-that-override-the-original-brief).
 
 ---
 
