@@ -84,52 +84,40 @@ export default function Home() {
     return m;
   }, [messages]);
 
+  // Layout (CSS grid):
+  //  - under 1024px: top bar / (chat OR metrics) / composer, all three always on screen
+  //  - 1024px and up: left column = top bar / chat / composer, right column = metrics
+  const leftCol = "lg:col-start-1 lg:border-r lg:border-line";
   return (
-    <div className="flex h-dvh flex-col overflow-hidden lg:flex-row">
-      {/* Chat column */}
-      <section className={`flex min-h-0 flex-1 flex-col border-line lg:w-[460px] lg:flex-none lg:border-r xl:w-[500px] ${tab === "chat" ? "" : "hidden lg:flex"}`}>
+    <div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden lg:grid-cols-[460px_minmax(0,1fr)] xl:grid-cols-[500px_minmax(0,1fr)]">
+      <div className={`row-start-1 border-b border-line lg:border-b-0 ${leftCol}`}>
         <TopBar
           tab={tab}
           setTab={setTab}
           meta={meta}
           onReset={offline ? undefined : () => confirm("Clear all activities and chat from memory?") && mutate(() => api.reset(period))}
         />
-        <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
-          <ChatMessages
-            messages={messages}
-            pending={pending}
-            onUpdate={onUpdate}
-            onDelete={onDelete}
-            onShowMetrics={() => setTab("metrics")}
-            onSuggest={(t) => setPrefill({ text: t, nonce: Date.now() })}
-            greeting={dashboard?.greeting}
-          />
-        </div>
-        <div className="px-4 pt-2 pb-4 sm:px-6">
-          {error && (
-            <div className="mb-2 rounded-xl bg-[color-mix(in_oklab,var(--danger)_10%,transparent)] px-3.5 py-2.5 text-[13px] text-danger animate-rise">
-              {error}
-              {offline && (
-                <span className="mt-1 block text-ink-3">
-                  Start it with <code className="rounded bg-surface-2 px-1">uvicorn app.main:app --port 8000</code> in <code>backend/</code>. This page reconnects automatically.
-                </span>
-              )}
-            </div>
-          )}
-          {meta && !meta.configured && (
-            <div className="mb-2 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[13px] text-ink-2">
-              Gemini isn&apos;t configured. Add <code>GOOGLE_API_KEY</code> to <code>backend/.env</code> and restart the API.
-            </div>
-          )}
-          <Composer busy={!!pending} disabled={offline || (meta ? !meta.configured : false)} onSubmit={submit} prefill={prefill} />
-        </div>
+      </div>
+
+      {/* Chat */}
+      <section className={`scroll-thin row-start-2 min-h-0 overflow-y-auto ${leftCol} ${tab === "chat" ? "" : "hidden lg:block"}`}>
+        <ChatMessages
+          messages={messages}
+          pending={pending}
+          onUpdate={onUpdate}
+          onDelete={onDelete}
+          onShowMetrics={() => setTab("metrics")}
+          onSuggest={(t) => {
+            setPrefill({ text: t, nonce: Date.now() });
+          }}
+          greeting={dashboard?.greeting}
+        />
       </section>
 
-      {/* Metrics column */}
-      <main className={`scroll-thin min-h-0 flex-1 overflow-y-auto ${tab === "metrics" ? "" : "hidden lg:block"}`}>
-        <div className="lg:hidden">
-          <TopBar tab={tab} setTab={setTab} meta={meta} />
-        </div>
+      {/* Metrics */}
+      <main
+        className={`scroll-thin row-start-2 min-h-0 overflow-y-auto lg:col-start-2 lg:row-span-3 lg:row-start-1 ${tab === "metrics" ? "" : "hidden lg:block"}`}
+      >
         {dashboard && messages.length ? (
           <MetricsPanel
             d={dashboard}
@@ -144,6 +132,28 @@ export default function Home() {
           <MetricsIntro />
         )}
       </main>
+
+      {/* Composer: text input + mic, always visible */}
+      <div className={`row-start-3 border-t border-line bg-bg px-4 pt-3 pb-4 sm:px-6 lg:border-t-0 lg:pt-2 ${leftCol}`}>
+        {error && (
+          <div className="mb-2 rounded-xl bg-[color-mix(in_oklab,var(--danger)_10%,transparent)] px-3.5 py-2.5 text-[13px] text-danger animate-rise">
+            {error}
+            {offline && (
+              <span className="mt-1 block text-ink-3">
+                Start it with <code className="rounded bg-surface-2 px-1">uvicorn app.main:app --port 8000</code> in <code>backend/</code>. This page reconnects automatically.
+              </span>
+            )}
+          </div>
+        )}
+        {meta && !meta.configured && (
+          <div className="mb-2 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[13px] text-ink-2">
+            Gemini isn&apos;t configured. Add <code>GOOGLE_API_KEY</code> to <code>backend/.env</code> and restart the API.
+          </div>
+        )}
+        <div className="mx-auto max-w-[640px]">
+          <Composer busy={!!pending} disabled={offline || (meta ? !meta.configured : false)} onSubmit={submit} prefill={prefill} />
+        </div>
+      </div>
     </div>
   );
 }

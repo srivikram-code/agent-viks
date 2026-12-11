@@ -149,7 +149,7 @@ export function Composer({ busy, disabled, onSubmit, prefill }: Props) {
           )}
         </div>
       </div>
-      <p className="mt-2 text-center text-[11px] text-ink-3">
+      <p className="mt-2 hidden text-center text-[11px] text-ink-3 sm:block">
         Gemini labels your activities · scores are calculated by transparent rules · Enter to send
       </p>
     </div>
