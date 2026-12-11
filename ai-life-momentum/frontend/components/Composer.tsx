@@ -105,6 +105,8 @@ export function Composer({ busy, disabled, onSubmit, prefill }: Props) {
         ) : (
           <textarea
             ref={area}
+            id="activity-input"
+            name="activity"
             rows={1}
             value={text}
             disabled={disabled}

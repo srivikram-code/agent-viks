@@ -42,6 +42,15 @@ export default function Home() {
     load(period);
   }, [period, load]);
 
+  // While the API is unreachable, keep retrying so the page recovers by itself
+  // as soon as the backend is started again (no manual reload needed).
+  const offline = !!error && !dashboard;
+  useEffect(() => {
+    if (!offline) return;
+    const id = setInterval(() => load(period), 3000);
+    return () => clearInterval(id);
+  }, [offline, period, load]);
+
   const submit = async (text: string, mode: InputMode) => {
     setPending(text);
     setError(null);
@@ -74,13 +83,16 @@ export default function Home() {
     return m;
   }, [messages]);
 
-  const offline = !!error && !dashboard;
-
   return (
     <div className="flex h-dvh flex-col overflow-hidden lg:flex-row">
       {/* Chat column */}
       <section className={`flex min-h-0 flex-1 flex-col border-line lg:w-[460px] lg:flex-none lg:border-r xl:w-[500px] ${tab === "chat" ? "" : "hidden lg:flex"}`}>
-        <TopBar tab={tab} setTab={setTab} meta={meta} onReset={() => confirm("Clear all activities and chat from memory?") && mutate(() => api.reset(period))} />
+        <TopBar
+          tab={tab}
+          setTab={setTab}
+          meta={meta}
+          onReset={offline ? undefined : () => confirm("Clear all activities and chat from memory?") && mutate(() => api.reset(period))}
+        />
         <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
           <ChatMessages
             messages={messages}
@@ -98,7 +110,7 @@ export default function Home() {
               {error}
               {offline && (
                 <span className="mt-1 block text-ink-3">
-                  Start it with <code className="rounded bg-surface-2 px-1">uvicorn app.main:app --reload --port 8000</code> in <code>backend/</code>.
+                  Start it with <code className="rounded bg-surface-2 px-1">uvicorn app.main:app --port 8000</code> in <code>backend/</code>. This page reconnects automatically.
                 </span>
               )}
             </div>
